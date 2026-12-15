@@ -395,7 +395,7 @@ python3 tools/add_game.py ~/Downloads/새게임.zip \
 
 ### 새 버전 배포 (GitHub 자동 배포)
 
-1. `web/service_worker.js` 의 `VERSION` **반드시 증가** (현재 `mudyogu-v54`)
+1. `web/service_worker.js` 의 `VERSION` **반드시 증가** (현재 `mudyogu-v55`)
 2. GitHub `main` 브랜치에 올린다(push)
 3. 끝. `.github/workflows/deploy.yml` 이 자동으로
    `flutter analyze` → 외부 URL 검사 → `./build.sh` → 상대경로 패치 → GitHub Pages 배포
@@ -523,3 +523,26 @@ node --check web/service_worker.js   # SW 문법 검사
 - 판이 끝나도 `isGameOver:false` 로 보냄: 앱의 '기록 저장됨' 알림이 결과 화면과 겹쳐서 (점수·상태·시간 저장은 그대로)
 - 테스트용으로 `window.__towerDrop` 에 상태를 열어 둠 (Playwright 봇이 안전한 쪽을 골라 100층·피버까지 자동 확인 가능)
 
+
+## 13. 초성 배틀 (chosung) 메모
+
+사용자 아이디어(손 그림: 위에 P1~P4 칸, 가운데 초성 두 칸 + 입력칸, 오른쪽 '전 기록')로 Claude 가 만든 게임 (2026-12-15).
+파일: `web/games/chosung/index.html` + `words.js`(사전) + 폰트 + `vendor/supabase.js`. 원본 파일 없음 → 직접 고친다.
+
+- **규칙**: 초성(랜덤 / 직접 지정, 2·3글자)에 맞는 단어를 차례로 입력. 제한 시간(5·7·10·15·20초) 안에 못 내면 탈락,
+  찍기 방지로 **한 판에 3번 틀리면 탈락**(초성·글자 수 다름, 이미 나온 단어, 사전에 없는 단어 모두 1번). 조합이 덜 끝난 글자(ㄱ, 고ㅇ)는 안 셈.
+  마지막 1명이 승리. 초성은 한 판 내내 그대로. 결과 화면에 '이런 단어도 있었어요'(안 나온 쉬운 단어 14개)
+- **사전** `words.js`: 국립국어원 한국어기초사전(CC BY-SA 2.0 KR) 명사·대명사·수사 2~3글자 23,910개, 쉬운 말 순서
+  (학습 등급 → 자막 빈도). 표준국어대사전·mecab 사전은 '가아·가악' 같은 한자어가 너무 많아 아무거나 쳐도 맞아서 안 씀.
+  다시 만들기: `python3 tools/build_chosung_dict.py <krdict 폴더> <ko_full.txt>` (방법은 파일 맨 위)
+- **랜덤 초성**: 쉬운 단어(앞 8000개 안)가 15개 이상인 2글자 초성 118개 / 단어 15개 이상인 3글자 초성 162개 중에서. 최근 12개는 피함
+- **한 기기**: 2~10명 돌아가며 입력. 자리마다 사람 / 컴퓨터(쉬움 2500 · 보통 7000 · 어려움 전체 단어를 앎). 일시정지(⏸, 앱 pause, 탭 숨김)
+- **온라인 방**: Supabase Realtime broadcast 채널 `chosung-room-<4자리>` 하나만 씀 — 표·SQL·로그인 없음(anon 키, 이름만 정함).
+  방장 브라우저가 판정·시간을 맡고 방 상태를 통째로 방송, 참가자는 단어만 보냄(`try`). 지금 차례 사람이 치는 글자는 모두에게 미리보기(`ty`).
+  2초마다 hb — 참가자가 15초 안 보이면 '연결 끊김'(대기실에선 빠짐), 방장이 12초 안 보이면 참가자는 방에서 나감.
+  게임 중엔 새로 못 들어오고(판이 끝나면 들어올 수 있음) 같은 탭이면 다시 들어와 이어감(sessionStorage id).
+  테스트: `?net=local` 이면 BroadcastChannel(같은 브라우저 탭끼리)로 돌아감. 클라우드 작업 환경에선 supabase 가 막혀 있어서
+  Playwright `routeWebSocket` 으로 가짜 Realtime 서버를 만들어 확인함(broadcast 는 바이너리 프레임: kind 3, 헤더 7바이트)
+- **기록**: localStorage `chosung.v1` {games, words, best(한 판 최다 단어 = 앱 최고 기록), ogames, owins, name, set, players}. 진행 코드 없음
+- 한글 입력: 조합 중 Enter 는 `compositionend` 뒤에 냄(마지막 글자 빠짐·두 번 제출 방지)
+- 테스트용으로 `window.__chosung` 에 상태를 열어 둠

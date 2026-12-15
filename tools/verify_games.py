@@ -13,6 +13,7 @@ CASES = [
     ("tower-drop", "/games/tower-drop/index.html", "towerdrop"),
     ("codelab", "/games/codelab/index.html", "codelab"),
     ("banpick", "/games/banpick/index.html", "banpick"),
+    ("chosung", "/games/chosung/index.html", "chosung"),
 ]
 
 VIEWPORTS = [

@@ -103,6 +103,23 @@
       "bestScoreLabel": "완료한 밴픽",
       "builtIn": false,
       "aspect": "16/9"
+    },
+    {
+      "id": "chosung",
+      "title": "초성 배틀",
+      "tagline": "초성에 맞는 단어를 번갈아 대라, 막히면 탈락",
+      "entry": "games/chosung/index.html",
+      "accent": "#FF8FB1",
+      "tags": [
+        "단어",
+        "대결",
+        "온라인"
+      ],
+      "version": "1.0.0",
+      "supportsState": true,
+      "bestScoreLabel": "한 판 최다 단어",
+      "builtIn": false,
+      "aspect": "16/9"
     }
   ]
 }

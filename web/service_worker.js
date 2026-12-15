@@ -11,7 +11,7 @@
  *       (예: https://example.com/mudyogu/) 에서도 그대로 동작합니다.
  * ------------------------------------------------------------------ */
 
-const VERSION = 'mudyogu-v54';
+const VERSION = 'mudyogu-v55';
 const SHELL_CACHE = `${VERSION}-shell`;
 const GAME_CACHE = `${VERSION}-games`;
 
@@ -53,6 +53,11 @@ const PRECACHE_SHELL = [
   // 밴픽 시뮬레이터 (LoL 챔피언 173명, 완전 오프라인)
   'games/banpick/index.html',
   'games/banpick/fonts/fonts.css',
+  // 초성 배틀 (단어 사전 words.js 포함 — 한 기기 대결은 오프라인, 온라인 방만 인터넷)
+  'games/chosung/index.html',
+  'games/chosung/words.js',
+  'games/chosung/fonts/fonts.css',
+  'games/chosung/vendor/supabase.js',
 ];
 
 /** 용량이 큰 폰트 / 그래픽 엔진 (실패해도 설치는 계속) */
@@ -76,6 +81,7 @@ const PRECACHE_FONTS = [
   'games/tower-drop/fonts/BlackHanSans-Regular.woff2',
   'games/codelab/fonts/BlackHanSans-Regular.woff2',
   'games/codelab/fonts/SpaceMono-Bold.woff2',
+  'games/chosung/fonts/BlackHanSans-Regular.woff2',
   'assets/packages/cupertino_icons/assets/CupertinoIcons.ttf',
   'canvaskit/canvaskit.js',
   'canvaskit/canvaskit.wasm',

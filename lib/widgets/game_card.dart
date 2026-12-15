@@ -196,6 +196,7 @@ class _GameGlyph extends StatelessWidget {
     'tower-drop': Icons.apartment_rounded,
     'codelab': Icons.calculate_rounded,
     'banpick': Icons.how_to_vote_rounded,
+    'chosung': Icons.spellcheck_rounded,
   };
 
   @override
