@@ -232,7 +232,7 @@ input{font:inherit;color:inherit}
         <li>마지막까지 남은 한 사람이 승리합니다.</li>
       </ol>
     </div>
-    <div class="credit">단어 사전: 국립국어원 「한국어기초사전」 명사 2~3글자 약 2만 4천 개 (CC BY-SA 2.0 KR)</div>
+    <div class="credit">단어 사전: 국립국어원 「표준국어대사전」·「한국어기초사전」 명사 2~3글자 약 14만 개 (CC BY-SA 2.0 KR)</div>
   </div></section>
 
   <!-- 한 기기 설정 -->
@@ -363,7 +363,7 @@ const COUNTDOWN = 3000, GAP = 1600;
 const AI_LV = {
   easy:   { name: '쉬움',   know: 2500,  min: 2.4, max: 5.0, blank: 0.05 },
   normal: { name: '보통',   know: 7000,  min: 1.7, max: 4.0, blank: 0.02 },
-  hard:   { name: '어려움', know: 1e9,   min: 1.1, max: 2.8, blank: 0.004 },
+  hard:   { name: '어려움', know: 1e9,   min: 1.1, max: 2.8, blank: 0.004 },   // 한국어기초사전 단어 전부 (표준국어대사전에만 있는 어려운 말은 안 씀)
 };
 
 /* ── 사전 ───────────────────────────── */
@@ -379,9 +379,19 @@ function cho(w) {
   }
   return s;
 }
+const COMMON_N = WORDS.length;    // 여기까지가 한국어기초사전(쉬운 말). 컴퓨터는 이 안에서만 고른다
+// 표준국어대사전에만 있는 말 (판정용, 순위는 쉬운 말 뒤): 첫 글자별 묶음 '가아악안' = 가아 가악 가안
+[[String(window.CHOSUNG_EXTRA2 || ''), 1], [String(window.CHOSUNG_EXTRA3 || ''), 2]].forEach(([txt, n]) => {
+  txt.split(' ').forEach((grp) => {
+    const head = grp[0];
+    for (let k = 1; k + n <= grp.length; k += n) WORDS.push(head + grp.slice(k, k + n));
+  });
+});
 WORDS.forEach((w, i) => {
+  if (DICT.has(w)) return;
   DICT.set(w, i);
   const c = cho(w);
+  if (!c) return;
   if (!BY.has(c)) BY.set(c, []);
   BY.get(c).push(w);
 });
@@ -650,7 +660,7 @@ function scheduleAI() {
   const tn = G.turnNo;
   const leftS = (E.deadline - now()) / 1000;
   const used = new Set(G.used.map((u) => u.w));
-  const cand = (BY.get(G.cho) || []).filter((w) => DICT.get(w) < lv.know && !used.has(w));
+  const cand = (BY.get(G.cho) || []).filter((w) => DICT.get(w) < Math.min(lv.know, COMMON_N) && !used.has(w));
   if (!cand.length || Math.random() < lv.blank) return;          // 생각이 안 남 → 시간 초과
   let d = lv.min + Math.random() * (lv.max - lv.min) + Math.min(2, G.used.length * 0.04);
   d = Math.max(0.6, Math.min(d, leftS - 0.7));

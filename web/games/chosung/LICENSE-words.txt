@@ -1,7 +1,8 @@
 초성 배틀 단어 사전 (words.js)
 
-출처: 국립국어원 「한국어기초사전」 (krdict.korean.go.kr)
+출처: 국립국어원 「표준국어대사전」 (stdict.korean.go.kr) · 「한국어기초사전」 (krdict.korean.go.kr)
       명사·대명사·수사 중 2~3글자 한글 단어만 골라 붙여 쓴 목록
+      (표준국어대사전은 방언·옛말·북한어와 사람·땅·책 이름만 있는 말은 뺌)
 라이선스: 크리에이티브 커먼즈 저작자표시-동일조건변경허락 2.0 대한민국 (CC BY-SA 2.0 KR)
           creativecommons.org/licenses/by-sa/2.0/kr/
 이 단어 목록(words.js)도 같은 CC BY-SA 2.0 KR 로 배포합니다.
