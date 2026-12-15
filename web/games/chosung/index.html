@@ -228,7 +228,7 @@ input{font:inherit;color:inherit}
       <ol>
         <li>정해진 <b>초성</b>(예: ㄱㅇ)에 맞는 단어를 차례대로 하나씩 냅니다. <span class="mut">(ㄱㅇ → 공원, 경우, 거울…)</span></li>
         <li>사전에 있는 <b>명사</b>만, 이미 나온 단어는 안 됩니다.</li>
-        <li><b>제한 시간</b> 안에 못 내면 탈락! 찍기 방지로 <b>3번 틀려도 탈락</b>.</li>
+        <li>내 차례의 <b>제한 시간</b>(10초~1분) 안에 못 내면 탈락! 찍기 방지로 <b>한 차례에 3번 틀려도 탈락</b>.</li>
         <li>마지막까지 남은 한 사람이 승리합니다.</li>
       </ol>
     </div>
@@ -356,9 +356,9 @@ const QS = new URLSearchParams(location.search);
 const CH = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 const PAL = 'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㄲㄸㅃㅆㅉ';
 const COLORS = ['#ff5c8a', '#3d8bff', '#1fb87a', '#f59e0b', '#8b5cf6', '#f97316', '#0ea5b7', '#d946ef', '#64748b', '#84cc16'];
-const MAX_X = 3;                 // 3번 틀리면 탈락
+const MAX_X = 3;                 // 한 차례에 3번 틀리면 탈락 (차례마다 0 부터)
 const MAX_P = 10;
-const TIMES = [5, 7, 10, 15, 20];
+const TIMES = [10, 15, 20, 30, 45, 60];   // 한 차례 제한 시간 (초)
 const COUNTDOWN = 3000, GAP = 1600;
 const AI_LV = {
   easy:   { name: '쉬움',   know: 2500,  min: 2.4, max: 5.0, blank: 0.05 },
@@ -402,7 +402,7 @@ const countFor = (c) => (BY.get(c) || []).length;
 
 /* ── 기록 ───────────────────────────── */
 const K = 'chosung.v1';
-const DEF_SET = { len: 2, time: 10, mode: 'rand', fix: 'ㄱㅇ' };
+const DEF_SET = { len: 2, time: 20, mode: 'rand', fix: 'ㄱㅇ' };
 let S = (() => { try { return JSON.parse(localStorage.getItem(K)) || null; } catch (e) { return null; } })() || {};
 S = Object.assign({ v: 1, games: 0, words: 0, best: 0, ogames: 0, owins: 0, name: '', set: null, players: null }, S);
 function persist() {
@@ -412,7 +412,7 @@ function persist() {
 function cleanSet(s) {
   s = Object.assign({}, DEF_SET, s || {});
   if (s.len !== 2 && s.len !== 3) s.len = 2;
-  if (TIMES.indexOf(s.time) < 0) s.time = 10;
+  if (TIMES.indexOf(s.time) < 0) s.time = 20;
   if (s.mode !== 'fix') s.mode = 'rand';
   if (typeof s.fix !== 'string' || [...s.fix].some((c) => CH.indexOf(c) < 0)) s.fix = 'ㄱㅇ';
   return s;
@@ -457,7 +457,7 @@ function renderSets(box, set, editable, onChange) {
   let h = '';
   h += `<div class="row"><span class="lab">초성</span>${seg('mode', [['rand', '🎲 랜덤'], ['fix', '✏️ 직접 정하기']])}</div>`;
   h += `<div class="row"><span class="lab">글자 수</span>${seg('len', [[2, '2글자'], [3, '3글자']])}</div>`;
-  h += `<div class="row"><span class="lab">제한 시간</span>${seg('time', TIMES.map((t) => [t, t + '초']))}</div>`;
+  h += `<div class="row"><span class="lab">차례당 시간</span>${seg('time', TIMES.map((t) => [t, t === 60 ? '1분' : t + '초']))}</div>`;
   if (set.mode === 'fix') {
     const n = countFor(set.fix);
     h += `<div class="chopick"><div class="slots">${[...set.fix].map((c, i) =>
@@ -563,6 +563,7 @@ function nextAlive(i) {
 }
 function beginTurn(i) {
   G.phase = 'turn'; G.cur = i; G.turnNo++; G.ty = '';
+  G.players.forEach((p) => { if (!p.out) p.x = 0; });   // 틀린 횟수는 차례마다 새로
   E.deadline = now() + G.set.time * 1000;
   changed();
   scheduleAI();
@@ -583,7 +584,7 @@ function eliminate(i, why, extra) {
   p.out = true; p.why = why;
   G.order.push(i);
   const txt = why === 'time' ? `⏰ 시간 초과! ${p.name} 탈락`
-    : why === 'strike' ? `${extra ? extra + ' — ' : ''}3번 틀려서 ${p.name} 탈락`
+    : why === 'strike' ? `${extra ? extra + ' — ' : ''}한 차례에 3번 틀려서 ${p.name} 탈락`
     : `${p.name} 나감`;
   G.msg = { k: 'out', p: i, text: txt, id: ++G.seq };
   if (aliveCount() <= 1) { finish(); return; }

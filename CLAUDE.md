@@ -21,7 +21,7 @@ Flutter PWA 미니게임 허브. HTML 게임 7개를 iframe 으로 얹어 돌린
   코드랩 온라인 대전(Supabase REST + Realtime, 라이브러리는 로컬 `vendor/supabase.js`. SQL 은 `docs/supabase-codelab.sql`),
   밴픽 챔피언 그림(Riot Data Dragon — 온라인일 때만, 실패하면 색 카드. 하루 한 번 최신 버전·신챔 확인),
   초성 배틀 온라인 방(Supabase Realtime broadcast 만, SQL 없음. 한 기기 대결은 오프라인)
-- 배포마다 `web/service_worker.js` 의 `VERSION` 을 올릴 것 (현재 `mudyogu-v55`)
+- 배포마다 `web/service_worker.js` 의 `VERSION` 을 올릴 것 (현재 `mudyogu-v56`)
 - `flutter build web` 만 돌리지 말고 `./build.sh` (patch_web.py 포함)
 
 ## 게임 7개
